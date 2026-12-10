@@ -1,8 +1,59 @@
 # 2GIS Parser
 
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Selenium](https://img.shields.io/badge/Selenium-43B02A?logo=selenium&logoColor=white)
+
+A web app that collects company branch data from [2GIS](https://2gis.kz) (a map and business directory widely used in Kazakhstan and Russia). Paste a 2GIS search, category or company link, choose limits and columns, and you get a preview of the first 10 branches plus a CSV with everything found.
+
+## Features
+
+- Works with search, category and single-company links.
+- **Collected fields:** name, rating, city, address, opening hours, phones, email, website, WhatsApp, Telegram, Instagram, YouTube, VK, OK, other social links, description and card URL.
+- **Live progress** over WebSocket.
+- Page and branch limits, plus column selection before the run.
+- **CSV export** that opens correctly in Excel.
+- **REST API** for starting, polling, paginating, downloading and cancelling tasks.
+
+## Stack
+
+FastAPI, Pydantic Settings, Jinja2, Selenium with `undetected-chromedriver`, `slowapi` for rate limiting, and vanilla JS on the frontend.
+
+## Run
+
+Requires Python 3.11+ and Google Chrome.
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # set CHROME_VERSION_MAIN to your Chrome major version
+python run.py               # http://127.0.0.1:8000
+```
+
+2GIS often blocks headless browsers, so by default a visible Chrome window opens (`HEADLESS=False`). Don't close it while parsing is running.
+
+## API
+
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/api/v1/parse-url` | Start a parsing task |
+| `GET` | `/api/v1/tasks/{id}` | Status and progress |
+| `GET` | `/api/v1/tasks/{id}/results?page=1&per_page=10` | Paginated results |
+| `GET` | `/api/v1/tasks/{id}/download` | Download CSV |
+| `DELETE` | `/api/v1/tasks/{id}` | Cancel |
+| `WS` | `/ws/tasks/{id}` | Live progress |
+
+> Use responsibly: respect 2GIS's terms of service and rate limits.
+
+---
+
+## На русском
+
+## 2GIS Parser
+
 Веб-приложение для парсинга филиалов из ссылок 2ГИС. Пользователь вставляет ссылку на поиск, рубрику или карточку 2ГИС, выбирает лимиты и нужные поля, запускает парсер и получает предпросмотр первых 10 филиалов и CSV-файл со всеми найденными данными.
 
-## Возможности
+### Возможности
 
 - Парсинг ссылок 2ГИС: поиск, рубрика или карточка компании.
 - Видимый Chrome через `undetected-chromedriver`.
@@ -27,7 +78,7 @@
 - Предпросмотр первых 10 филиалов в таблице.
 - CSV-экспорт всех результатов.
 
-## Важные детали
+### Важные детали
 
 2ГИС часто блокирует скрытый headless-браузер, поэтому по умолчанию приложение открывает обычное окно Chrome:
 
@@ -45,7 +96,7 @@ PARSER_WORKERS=1
 
 Это стабильнее для Windows и `undetected-chromedriver`. Поле "Воркеры" в интерфейсе оставлено, но фронтенд сейчас отправляет `workers: 1`.
 
-## Требования
+### Требования
 
 - Python 3.11+
 - Google Chrome
@@ -59,7 +110,7 @@ CHROME_VERSION_MAIN=148
 
 Если Chrome обновился, поменяйте значение на текущую major-версию браузера.
 
-## Установка
+### Установка
 
 1. Клонируйте репозиторий:
 
@@ -87,7 +138,7 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-## Запуск
+### Запуск
 
 Стандартный запуск:
 
@@ -107,7 +158,7 @@ http://127.0.0.1:8000
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
 
-## Использование
+### Использование
 
 1. Откройте сайт в браузере.
 2. Вставьте ссылку 2ГИС.
@@ -120,9 +171,9 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 9. Посмотрите предпросмотр первых 10 филиалов.
 10. Скачайте CSV.
 
-## API
+### API
 
-### `POST /api/v1/parse-url`
+#### `POST /api/v1/parse-url`
 
 Запускает парсинг по ссылке 2ГИС.
 
@@ -138,11 +189,11 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 }
 ```
 
-### `GET /api/v1/tasks/{task_id}`
+#### `GET /api/v1/tasks/{task_id}`
 
 Возвращает статус задачи и прогресс.
 
-### `GET /api/v1/tasks/{task_id}/results`
+#### `GET /api/v1/tasks/{task_id}/results`
 
 Возвращает результаты с пагинацией.
 
@@ -152,23 +203,23 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 /api/v1/tasks/abc123/results?page=1&per_page=10
 ```
 
-### `GET /api/v1/tasks/{task_id}/download`
+#### `GET /api/v1/tasks/{task_id}/download`
 
 Скачивает CSV-файл с результатами.
 
-### `DELETE /api/v1/tasks/{task_id}`
+#### `DELETE /api/v1/tasks/{task_id}`
 
 Отменяет задачу.
 
-### `GET /api/v1/export/columns`
+#### `GET /api/v1/export/columns`
 
 Возвращает список доступных колонок.
 
-### `WebSocket /ws/tasks/{task_id}`
+#### `WebSocket /ws/tasks/{task_id}`
 
 Отдает обновления прогресса в реальном времени.
 
-## Настройки
+### Настройки
 
 Основные переменные:
 
@@ -188,7 +239,7 @@ TASK_TTL_HOURS=1
 EXCEL_DIR=exports
 ```
 
-## Структура проекта
+### Структура проекта
 
 ```text
 app/
@@ -207,7 +258,7 @@ run.py              Local launcher
 requirements.txt    Python dependencies
 ```
 
-## Проверка
+### Проверка
 
 Проверка Python-файлов:
 
@@ -221,7 +272,7 @@ python -m compileall app
 node --check static/js/app.js
 ```
 
-## Примечания
+### Примечания
 
 - CSV-файлы в `exports/` не пушатся в git.
 - `.env` не пушится в git.
